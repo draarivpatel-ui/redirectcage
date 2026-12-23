@@ -500,6 +500,25 @@ function canonicalizeBlockedPath(value) {
   return uppercasePercentTriplets(url.pathname);
 }
 
+function canonicalPath(path) {
+  return uppercasePercentTriplets(new URL(BASE_URL.slice(0, -1) + path).pathname);
+}
+
+function withDecodedPaths(paths) {
+  const output = new Set(paths);
+  for (const path of paths) {
+    let current = path;
+    for (let layer = 0; layer < MAX_DECODE_LAYER_LIMIT; layer += 1) {
+      const decoded = decodePercentLayer(current);
+      // A decoded query or fragment marker is path text here, so the entry stays as written.
+      if (!decoded.changed || decoded.invalidUtf8 || /[?#]/.test(decoded.value)) break;
+      current = decoded.value;
+    }
+    if (current !== path && leadingSlashCount(current) === 1) output.add(canonicalPath(current));
+  }
+  return Object.freeze([...output]);
+}
+
 function effectivePort(url) {
   if (url.port !== '') return Number.parseInt(url.port, 10);
   return url.protocol === 'https:' ? 443 : 80;
@@ -549,7 +568,7 @@ function buildConfig(options, base) {
       } else if (key === 'allowProtocols') {
         config.allowProtocols = parseAllowProtocols(value);
       } else if (key === 'blockedPaths') {
-        config.blockedPaths = parseListOption(value, 'blockedPaths', canonicalizeBlockedPath);
+        config.blockedPaths = withDecodedPaths(parseListOption(value, 'blockedPaths', canonicalizeBlockedPath));
       } else if (key === 'fallback') {
         if (typeof value !== 'string' || value.length === 0) {
           configError('fallback must be a non-empty string', value);
@@ -729,8 +748,9 @@ function blockedPathFailure(input, pathname, config) {
     if (queryIndex !== -1 && queryIndex < end) end = queryIndex;
     if (hashIndex !== -1 && hashIndex < end) end = hashIndex;
     structuralPath = structuralPath.slice(0, end);
+    const normalizedPath = canonicalPath(structuralPath);
     for (const blocked of config.blockedPaths) {
-      if (pathsMatch(blocked, structuralPath)) {
+      if (pathsMatch(blocked, structuralPath) || pathsMatch(blocked, normalizedPath)) {
         return failureResult(input, CODE.BLOCKED_PATH, 'redirect path is blocked by policy');
       }
     }

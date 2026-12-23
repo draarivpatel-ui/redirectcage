@@ -277,3 +277,20 @@ test('nested encoded invalid UTF-8 bytes are rejected', () => {
   const result = parseUnsafe(cjs, '/%25ff%25fe');
   assert.equal(result.code, C.INVALID_UTF8);
 });
+
+test('blocked paths cover encoded spellings of the same path', () => {
+  const options = { blockedPaths: ['/logout', '/d\u00e9j\u00e0', '/log%20out', '/%61dmin', '/a%3Fb'] };
+  for (const target of [
+    '/x%2F..%2Flogout', '/x/%252e%252e/logout', '/%64%C3%A9j%C3%A0', '/%6Cog%20out', '/admin', '/admin/x', '/a%3Fb'
+  ]) {
+    assert.equal(cjs.parseRedirectLocation(target, options).code, 'ERR_REDIRECTCAGE_BLOCKED_PATH', target);
+  }
+  for (const target of ['/logouts', '/a', '/x?y=/logout', '/x%2Flogout', '/LOGOUT']) {
+    assert.equal(cjs.isSafeRedirect(target, options), true, target);
+  }
+  const absolute = { ...options, allowedOrigins: ['https://example.com'] };
+  for (const target of ['https://example.com/%2F%2Fa%20b/', 'https://example.com/%2F%2F%5B']) {
+    assert.equal(typeof cjs.isSafeRedirect(target, absolute), 'boolean', target);
+    assert.equal(typeof cjs.sanitizeRedirect(target, absolute), 'string', target);
+  }
+});

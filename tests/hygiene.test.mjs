@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { cjs } from './helpers.mjs';
 
-const EXPECTED_TEST_COUNT = 444;
+const EXPECTED_TEST_COUNT = 445;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP_ENTRIES = new Set(['.git', 'node_modules', '.DS_Store']);
 

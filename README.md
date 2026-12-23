@@ -11,7 +11,7 @@ hosts are explicitly allowlisted. It ships ESM, CommonJS and strict TypeScript
 definitions from one audited source of truth.
 
 - Zero runtime dependencies; fast-check fuzz tooling is development-only
-- 444 deterministic tests verified live with `npm test`
+- 445 deterministic tests verified live with `npm test`
 - ESM and CommonJS parity tested through package self-reference
 - Typed `RedirectCageError` failures with stable machine-readable codes
 - Defense against protocol-relative URLs, backslash confusion, encoded schemes,
@@ -268,6 +268,10 @@ returned value. Slash lookalikes such as U+2044 and U+2215 are not path or
 authority separators under the WHATWG URL standard or Unicode NFKC. When such a
 code point is otherwise valid path text, the canonical output keeps it percent
 encoded rather than treating it as a slash.
+
+The Unicode and invisible character checks cover the query and fragment too.
+Ordinary text such as a full-width colon, an ellipsis character, an ideographic
+space or a joined emoji in a search query is therefore rejected.
 
 `blockedPaths` is a URL path policy, not a framework-specific route matcher.
 Frameworks that strip matrix parameters, collapse repeated slashes or apply
