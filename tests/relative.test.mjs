@@ -288,4 +288,9 @@ test('blocked paths cover encoded spellings of the same path', () => {
   for (const target of ['/logouts', '/a', '/x?y=/logout', '/x%2Flogout', '/LOGOUT']) {
     assert.equal(cjs.isSafeRedirect(target, options), true, target);
   }
+  const absolute = { ...options, allowedOrigins: ['https://example.com'] };
+  for (const target of ['https://example.com/%2F%2Fa%20b/', 'https://example.com/%2F%2F%5B']) {
+    assert.equal(typeof cjs.isSafeRedirect(target, absolute), 'boolean', target);
+    assert.equal(typeof cjs.sanitizeRedirect(target, absolute), 'string', target);
+  }
 });

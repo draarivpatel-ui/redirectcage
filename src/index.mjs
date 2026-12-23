@@ -501,7 +501,7 @@ function canonicalizeBlockedPath(value) {
 }
 
 function canonicalPath(path) {
-  return uppercasePercentTriplets(new URL(path, BASE_URL).pathname);
+  return uppercasePercentTriplets(new URL(BASE_URL.slice(0, -1) + path).pathname);
 }
 
 function withDecodedPaths(paths) {
