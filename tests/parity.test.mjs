@@ -115,15 +115,12 @@ test('guard behavior is identical across module formats', () => {
 });
 
 test('generated CommonJS build is byte deterministic', async () => {
-  const cjsPath = path.join(root, 'cjs', 'index.cjs');
-  const before = await readFile(cjsPath);
-  const result = spawnSync(process.execPath, [path.join(root, 'scripts', 'build-cjs.mjs')], {
+  // Only compares: other test files load cjs/index.cjs at the same time.
+  const result = spawnSync(process.execPath, [path.join(root, 'scripts', 'build-cjs.mjs'), '--check'], {
     cwd: root,
     encoding: 'utf8'
   });
   assert.equal(result.status, 0, result.stderr);
-  const after = await readFile(cjsPath);
-  assert.deepEqual(after, before);
 });
 
 test('package manifest declares clean dual-module packaging', async () => {
