@@ -11,7 +11,7 @@ hosts are explicitly allowlisted. It ships ESM, CommonJS and strict TypeScript
 definitions from one audited source of truth.
 
 - Zero runtime dependencies; fast-check fuzz tooling is development-only
-- 445 deterministic tests verified live with `npm test`
+- 446 deterministic tests verified live with `npm test`
 - ESM and CommonJS parity tested through package self-reference
 - Typed `RedirectCageError` failures with stable machine-readable codes
 - Defense against protocol-relative URLs, backslash confusion, encoded schemes,

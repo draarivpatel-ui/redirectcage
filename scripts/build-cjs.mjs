@@ -46,6 +46,14 @@ const output = [
   ''
 ].join('\n');
 
-await mkdir(path.join(root, 'cjs'), { recursive: true });
-await writeFile(path.join(root, 'cjs', 'index.cjs'), output, 'utf8');
-process.stdout.write('cjs/index.cjs generated from src/index.mjs\n');
+const target = path.join(root, 'cjs', 'index.cjs');
+if (process.argv.includes('--check')) {
+  if (await readFile(target, 'utf8') !== output) {
+    throw new Error('cjs/index.cjs is stale, run node scripts/build-cjs.mjs');
+  }
+  process.stdout.write('cjs/index.cjs is up to date\n');
+} else {
+  await mkdir(path.dirname(target), { recursive: true });
+  await writeFile(target, output, 'utf8');
+  process.stdout.write('cjs/index.cjs generated from src/index.mjs\n');
+}

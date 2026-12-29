@@ -115,28 +115,28 @@ test('guard behavior is identical across module formats', () => {
 });
 
 test('generated CommonJS build is byte deterministic', async () => {
-  const cjsPath = path.join(root, 'cjs', 'index.cjs');
-  const before = await readFile(cjsPath);
-  const result = spawnSync(process.execPath, [path.join(root, 'scripts', 'build-cjs.mjs')], {
+  // Only compares: other test files load cjs/index.cjs at the same time.
+  const result = spawnSync(process.execPath, [path.join(root, 'scripts', 'build-cjs.mjs'), '--check'], {
     cwd: root,
     encoding: 'utf8'
   });
   assert.equal(result.status, 0, result.stderr);
-  const after = await readFile(cjsPath);
-  assert.deepEqual(after, before);
 });
 
 test('package manifest declares clean dual-module packaging', async () => {
   const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
   assert.equal(pkg.name, 'redirectcage');
-  assert.equal(pkg.version, '1.0.0');
+  assert.equal(pkg.version, '1.0.2');
   assert.equal(pkg.type, 'module');
   assert.equal(pkg.main, './cjs/index.cjs');
   assert.equal(pkg.module, './src/index.mjs');
   assert.equal(pkg.types, './types/index.d.ts');
   assert.equal(pkg.exports['.'].types, './types/index.d.ts');
-  assert.equal(pkg.exports['.'].import, './src/index.mjs');
-  assert.equal(pkg.exports['.'].require, './cjs/index.cjs');
+  assert.equal(pkg.exports['.'].import.types, './types/index.d.ts');
+  assert.equal(pkg.exports['.'].import.default, './src/index.mjs');
+  assert.equal(pkg.exports['.'].require.types, './types/index.d.cts');
+  assert.equal(pkg.exports['.'].require.default, './cjs/index.cjs');
+  assert.equal(pkg.exports['.'].default, './src/index.mjs');
   assert.deepEqual(pkg.dependencies, {});
   assert.ok(Object.keys(pkg.devDependencies || {}).includes('fast-check'));
   for (const name of Object.keys(pkg.devDependencies || {})) {
