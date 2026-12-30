@@ -32,6 +32,13 @@ Node 18 or newer. No build step and no peer dependencies.
 ```js
 import { sanitizeRedirect, assertSafeRedirect } from 'redirectcage';
 
+console.log(sanitizeRedirect('/dashboard?tab=1#top')); // /dashboard?tab=1#top
+console.log(sanitizeRedirect('https://evil.example')); // /
+```
+
+In a server:
+
+```js
 app.get('/login', (req, res) => {
   const target = sanitizeRedirect(req.query.next);
   res.redirect(302, target);
